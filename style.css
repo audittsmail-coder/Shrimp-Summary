@@ -282,6 +282,44 @@ body {
   background: var(--primary-light);
 }
 
+.farm-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+}
+
+.farm-tab {
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.farm-tab:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.farm-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.farm-tab-count {
+  opacity: 0.75;
+  font-weight: 700;
+}
+
 .btn-icon {
   background: transparent;
   border: none;

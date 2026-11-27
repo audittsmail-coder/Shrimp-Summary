@@ -52,6 +52,7 @@
   var pondCollapseAllBtn = document.getElementById("pond-summary-collapse-all-btn");
   var pondExpandAllBtn = document.getElementById("pond-summary-expand-all-btn");
   var pondSortSelect = document.getElementById("pond-summary-sort-select");
+  var pondFarmTabsEl = document.getElementById("pond-farm-tabs");
   var overallSummaryEl = document.getElementById("overall-summary");
   var summaryStatsBodyEl = document.getElementById("summary-stats-body");
   var summaryStatsEmptyEl = document.getElementById("summary-stats-empty");
@@ -641,6 +642,7 @@
   var pondCollapseState = {}; // group key ("farm||pond") -> true if collapsed
   var lastPondGroupKeys = [];
   var pondSortMode = "latest";
+  var pondFarmFilter = "__all__"; // "__all__" or an exact farm name, set via the farm tabs
 
   function diseaseBadge(diseaseType) {
     return diseaseType ? "<span class=\"disease-badge\" title=\"บ่อนี้มีการแจ้งโรค/หมายเหตุจากระบบปิดบ่อ\">🦠 " + escapeHtml(diseaseType) + "</span>" : "";
@@ -673,7 +675,33 @@
       if (c.sortKey > pondGroups[key].latestSortKey) pondGroups[key].latestSortKey = c.sortKey;
     });
 
-    var pondKeys = Object.keys(pondGroups).sort(function (a, b) {
+    var allKeys = Object.keys(pondGroups);
+
+    var farmCounts = {};
+    allKeys.forEach(function (key) {
+      var farm = pondGroups[key].farm || "ไม่ระบุฟาร์ม";
+      farmCounts[farm] = (farmCounts[farm] || 0) + 1;
+    });
+    var farmNames = Object.keys(farmCounts).sort(function (a, b) { return a.localeCompare(b, "th"); });
+    if (pondFarmFilter !== "__all__" && !farmCounts[pondFarmFilter]) pondFarmFilter = "__all__";
+
+    if (farmNames.length > 1) {
+      pondFarmTabsEl.classList.remove("hidden");
+      pondFarmTabsEl.innerHTML =
+        "<button type=\"button\" class=\"farm-tab" + (pondFarmFilter === "__all__" ? " active" : "") + "\" data-farm=\"__all__\">ทั้งหมด <span class=\"farm-tab-count\">" + allKeys.length + "</span></button>" +
+        farmNames.map(function (farm) {
+          return "<button type=\"button\" class=\"farm-tab" + (pondFarmFilter === farm ? " active" : "") + "\" data-farm=\"" + escapeHtml(farm) + "\">" + escapeHtml(farm) + " <span class=\"farm-tab-count\">" + farmCounts[farm] + "</span></button>";
+        }).join("");
+    } else {
+      pondFarmTabsEl.classList.add("hidden");
+      pondFarmTabsEl.innerHTML = "";
+    }
+
+    var filteredKeys = pondFarmFilter === "__all__"
+      ? allKeys
+      : allKeys.filter(function (key) { return (pondGroups[key].farm || "ไม่ระบุฟาร์ม") === pondFarmFilter; });
+
+    var pondKeys = filteredKeys.sort(function (a, b) {
       if (pondSortMode === "latest") {
         return pondGroups[b].latestSortKey.localeCompare(pondGroups[a].latestSortKey);
       }
@@ -827,6 +855,13 @@
 
   pondSortSelect.addEventListener("change", function () {
     pondSortMode = pondSortSelect.value;
+    renderPondSummary();
+  });
+
+  pondFarmTabsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-farm]");
+    if (!btn) return;
+    pondFarmFilter = btn.getAttribute("data-farm");
     renderPondSummary();
   });
 
