@@ -719,9 +719,9 @@
     if (farmNames.length > 1) {
       pondFarmTabsEl.classList.remove("hidden");
       pondFarmTabsEl.innerHTML =
-        "<button type=\"button\" class=\"farm-tab" + (pondFarmFilter === "__all__" ? " active" : "") + "\" data-farm=\"__all__\">ทั้งหมด <span class=\"farm-tab-count\">" + allKeys.length + "</span></button>" +
+        "<button type=\"button\" class=\"farm-tab" + (pondFarmFilter === "__all__" ? " active" : "") + "\" data-farm=\"__all__\">ทั้งหมด <span class=\"farm-tab-count\">" + allKeys.length + " บ่อ</span></button>" +
         farmNames.map(function (farm) {
-          return "<button type=\"button\" class=\"farm-tab" + (pondFarmFilter === farm ? " active" : "") + "\" data-farm=\"" + escapeHtml(farm) + "\">" + escapeHtml(farm) + " <span class=\"farm-tab-count\">" + farmCounts[farm] + "</span></button>";
+          return "<button type=\"button\" class=\"farm-tab" + (pondFarmFilter === farm ? " active" : "") + "\" data-farm=\"" + escapeHtml(farm) + "\">" + escapeHtml(farm) + " <span class=\"farm-tab-count\">" + farmCounts[farm] + " บ่อ</span></button>";
         }).join("");
     } else {
       pondFarmTabsEl.classList.add("hidden");
