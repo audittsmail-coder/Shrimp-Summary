@@ -767,8 +767,8 @@
         var fcrDelta = prev ? renderDelta(c.fcr, prev.fcr, false, 2, "") : "";
         var survivalDelta = prev ? renderDelta(c.survivalRate, prev.survivalRate, true, 1, "%") : "";
         var closeDate = c.lastEntry && c.lastEntry.harvestDate;
-        var cycleLabel = c.stockingDate ? "ปล่อย " + escapeHtml(formatShortThaiDate(c.stockingDate)) : "ไม่ระบุวันปล่อย";
-        var closeDateHint = closeDate ? "<br><span class=\"close-date-hint\">ปิด " + escapeHtml(formatShortThaiDate(closeDate)) + "</span>" : "";
+        var cycleLabel = closeDate ? "ปิด " + escapeHtml(formatShortThaiDate(closeDate)) : "ไม่ระบุวันปิดบ่อ";
+        var stockingDateHint = c.stockingDate ? "<br><span class=\"close-date-hint\">ปล่อย " + escapeHtml(formatShortThaiDate(c.stockingDate)) + "</span>" : "";
         var cycleKeyStr = c.farm + "||" + c.pond + "||" + (c.stockingDate || "ไม่ระบุวันปล่อย");
 
         var actionsHtml;
@@ -792,7 +792,7 @@
 
         return (
           "<tr class=\"cycle-data-row" + (isLatest && g.cycles.length > 1 ? " is-latest" : "") + (c.imported ? " is-imported" : "") + (c.diseaseType ? " has-disease" : "") + "\">" +
-            "<td>" + cycleLabel + (isNew ? " <span class=\"new-badge\" title=\"รอบเลี้ยงที่เพิ่งปรากฏใหม่\">ใหม่</span>" : "") + closeDateHint + (c.diseaseType ? "<br>" + diseaseBadge(c.diseaseType) : "") + (c.note ? "<br>" + noteBadge(c.note) : "") + "</td>" +
+            "<td>" + cycleLabel + (isNew ? " <span class=\"new-badge\" title=\"รอบเลี้ยงที่เพิ่งปรากฏใหม่\">ใหม่</span>" : "") + stockingDateHint + (c.diseaseType ? "<br>" + diseaseBadge(c.diseaseType) : "") + (c.note ? "<br>" + noteBadge(c.note) : "") + "</td>" +
             "<td>" + fmt(c.maxDays, 0) + " วัน</td>" +
             "<td>" + fmt(c.lastEntry.size, 1) + "</td>" +
             "<td>" + fmt(c.stockingCount, 0) + "</td>" +
