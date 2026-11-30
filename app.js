@@ -78,6 +78,9 @@
   var bulkSummaryEl = document.getElementById("bulk-summary");
   var bulkPreviewWrap = document.getElementById("bulk-preview-wrap");
   var bulkPreviewBody = document.getElementById("bulk-preview-body");
+  var mainTabButtons = document.querySelectorAll(".main-tab");
+  var viewDataEl = document.getElementById("view-data");
+  var viewOverviewEl = document.getElementById("view-overview");
 
   var records = [];
   var recordsRef = firebase.database().ref("harvestRecords");
@@ -97,6 +100,34 @@
   // below). Assigned here (empty, then replaced once nameAliases/larvaeSource
   // loads) for the same synchronous-first-render reason as SEVERITY_COLORS.
   var larvaeAliasMap = {};
+
+  // Top-level view switching between data entry/management and the
+  // สรุปภาพรวม overview, so reaching the overview doesn't require scrolling
+  // past the form/import/pond-table section. Remembered across reloads the
+  // same way SEEN_CYCLES_KEY is below.
+  var ACTIVE_VIEW_KEY = "shrimpSummaryActiveView";
+  function setActiveView(view) {
+    mainTabButtons.forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.view === view);
+    });
+    viewDataEl.classList.toggle("hidden", view !== "data");
+    viewOverviewEl.classList.toggle("hidden", view !== "overview");
+    try {
+      localStorage.setItem(ACTIVE_VIEW_KEY, view);
+    } catch (e) {}
+  }
+  mainTabButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setActiveView(btn.dataset.view);
+    });
+  });
+  (function () {
+    var savedView = null;
+    try {
+      savedView = localStorage.getItem(ACTIVE_VIEW_KEY);
+    } catch (e) {}
+    if (savedView === "overview") setActiveView("overview");
+  })();
 
   // "ใหม่" badge on pond-summary cycles: which cycles existed the last time
   // this browser closed/left the app, loaded once at startup so the badge

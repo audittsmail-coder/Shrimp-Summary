@@ -39,6 +39,36 @@ body {
   margin-bottom: 24px;
 }
 
+.main-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.main-tab {
+  flex: 1;
+  background: var(--card-bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.main-tab:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.main-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
 .app-header h1 {
   margin: 0 0 4px;
   font-size: 1.8rem;
