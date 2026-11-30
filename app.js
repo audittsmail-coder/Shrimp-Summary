@@ -930,18 +930,6 @@
     );
   }
 
-  function renderMeterStat(label, value, digits, maxRef, cls) {
-    var color = severityColor(cls);
-    var pct = value === null ? 0 : Math.max(0, Math.min(1, value / maxRef)) * 100;
-    return (
-      "<div class=\"stat stat-meter-tile\">" +
-        "<div class=\"stat-value\" style=\"color:" + color + ";\">" + (value === null ? "-" : fmt(value, digits)) + "</div>" +
-        "<div class=\"rank-bar-track meter-track\"><div class=\"rank-bar-fill\" style=\"width:" + pct + "%;background:" + color + ";\"></div></div>" +
-        "<div class=\"stat-label\">" + label + "</div>" +
-      "</div>"
-    );
-  }
-
   function renderOverallSummary() {
     var allCycles = computeAllCycles();
     var pondKeys = new Set(allCycles.map(function (c) { return c.farm + "||" + c.pond; }));
@@ -950,7 +938,6 @@
     var totalFeed = allCycles.reduce(function (s, c) { return s + c.totalFeed; }, 0);
     var totalStocking = allCycles.reduce(function (s, c) { return s + (c.stockingCount || 0); }, 0);
     var totalHarvestedCount = allCycles.reduce(function (s, c) { return s + (c.totalHarvestedCount || 0); }, 0);
-    var overallFcr = calcFcr(totalFeed, totalCatch);
     var overallSurvival = calcSurvivalRate(totalStocking, totalHarvestedCount);
 
     var stats = [
@@ -965,8 +952,7 @@
       stats.map(function (s) {
         return "<div class=\"stat\"><div class=\"stat-value\">" + s.value + "</div><div class=\"stat-label\">" + s.label + "</div></div>";
       }).join("") +
-      renderRingStat("อัตรารอดเฉลี่ยรวม", overallSurvival, overallSurvival === null ? "-" : fmt(overallSurvival, 1) + "%", survivalBadgeClass(overallSurvival)) +
-      renderMeterStat("FCR เฉลี่ยรวม", overallFcr, 2, 3, fcrBadgeClass(overallFcr));
+      renderRingStat("อัตรารอดเฉลี่ยรวม", overallSurvival, overallSurvival === null ? "-" : fmt(overallSurvival, 1) + "%", survivalBadgeClass(overallSurvival));
   }
 
   function formatMonthLabel(yyyyMM) {
@@ -1183,9 +1169,6 @@
     summaryStatsEmptyEl.classList.add("hidden");
     summaryStatsToggleBtn.classList.remove("hidden");
 
-    var monthlyItems = computeMonthlyCatchBuckets(allCycles);
-    var busiestMonthLabel = monthlyItems.length ? monthlyItems[0].label : null;
-
     var survivalValues = allCycles
       .map(function (c) { return c.survivalRate; })
       .filter(function (v) { return v !== null && v !== undefined; });
@@ -1198,14 +1181,9 @@
     }, null);
 
     var avgCatch = avgOf(allCycles, function (c) { return c.totalCatch; });
-    var avgValue = avgOf(allCycles, function (c) { return c.totalValue; });
-    var avgDays = avgOf(allCycles, function (c) { return c.maxDays; });
 
     var quickStats = [
       { label: "เฉลี่ยจับต่อรอบ (กก.)", value: avgCatch === null ? "-" : fmt(avgCatch, 2) },
-      { label: "เฉลี่ยมูลค่าต่อรอบ (บาท)", value: avgValue === null ? "-" : fmt(avgValue, 2) },
-      { label: "เฉลี่ยวันเลี้ยงต่อรอบ (วัน)", value: avgDays === null ? "-" : fmt(avgDays, 0) },
-      { label: "เดือนปิดบ่อมากที่สุด", value: busiestMonthLabel || "-" },
       { label: "อัตรารอดที่พบบ่อยที่สุด", value: (busiestBucket && busiestBucket.count > 0) ? busiestBucket.label : "-" }
     ];
 
